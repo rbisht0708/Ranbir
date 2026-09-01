@@ -11,6 +11,12 @@ ones. Every `/analyze` call can legitimately answer `NO_TRADE`.
 
 ## Architecture
 
+`app/copilot.py::RanbirCopilot` is the single named entrypoint that wires
+every engine together — `analyze()`, `market_regime()`, `train()`, and
+`backtest()`. `main.py`'s routes are thin wrappers around it, so any other
+caller (a script, a CLI, a notebook) can use the exact same class instead of
+going through HTTP.
+
 ```
 MARKET DATA (data/market_data.py, data/sentiment.py)
         |
@@ -29,6 +35,8 @@ RISK ENGINE (engines/risk.py)
         |
 DECISION ENGINE (engines/decision.py)
    - BUY / SELL / WAIT / NO_TRADE, tiered A+ / B / NO_TRADE
+        |
+COPILOT ENTRYPOINT (copilot.py::RanbirCopilot)
         |
 FASTAPI (main.py)
 ```
