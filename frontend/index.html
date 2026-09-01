@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ranbir Copilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+  /* ---------- Tokens (dark-first: bare :root = dark, explicit overrides = light) ---------- */
+  :root {
+    color-scheme: dark;
+    --bg-page:        #0c0f0e;
+    --surface-1:      #121615;
+    --surface-2:      #191f1d;
+    --surface-3:      #212927;
+    --text-primary:   #eef2f0;
+    --text-secondary: #a7b2ae;
+    --text-muted:     #6d7773;
+    --border:         rgba(238,242,240,0.09);
+    --border-strong:  rgba(238,242,240,0.16);
+
+    --accent:         #35d0c4;
+    --accent-contrast:#052422;
+    --accent-soft:    rgba(53,208,196,0.14);
+
+    --good:           #0ca30c;
+    --warning:        #fab219;
+    --serious:        #ec835a;
+    --critical:       #d03b3b;
+    --muted-fill:     rgba(167,178,174,0.16);
+    /* text-safe variants of the status hues above (>=4.5:1 on their own surface) — the
+       base hues are tuned for graphical fills/dots/candles, not small colored text */
+    --good-ink:       #2fd66b;
+    --critical-ink:   #ff6b66;
+    --warning-ink:    #ffcf4d;
+
+    --seq-blue-1:     #1c5cab;
+    --seq-blue-2:     #2a78d6;
+    --seq-blue-3:     #3987e5;
+    --seq-blue-4:     #86b6ef;
+
+    --div-blue:       #3987e5;
+    --div-red:        #e2544f;
+    --div-mid:        #383835;
+
+    --grid-line:      #232a28;
+    --shadow:         0 12px 32px rgba(0,0,0,0.45);
+
+    --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+    --font-body:    "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono:    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      color-scheme: light;
+      --bg-page:        #f4f6f4;
+      --surface-1:      #ffffff;
+      --surface-2:      #fbfcfa;
+      --surface-3:      #f0f2ef;
+      --text-primary:   #0c1210;
+      --text-secondary: #4c5551;
+      --text-muted:     #838d89;
+      --border:         rgba(12,18,16,0.10);
+      --border-strong:  rgba(12,18,16,0.18);
+
+      --accent:         #0f7a72;
+      --accent-contrast:#ffffff;
+      --accent-soft:    rgba(15,122,114,0.10);
+
+      --good:           #0ca30c;
+      --warning:        #fab219;
+      --serious:        #ec835a;
+      --critical:       #d03b3b;
+      --muted-fill:     rgba(76,85,81,0.10);
+      --good-ink:       #157a37;
+      --critical-ink:   #b3261e;
+      --warning-ink:    #8a5a00;
+
+      --seq-blue-1:     #cde2fb;
+      --seq-blue-2:     #6da7ec;
+      --seq-blue-3:     #2a78d6;
+      --seq-blue-4:     #184f95;
+
+      --div-blue:       #2a78d6;
+      --div-red:        #c8342f;
+      --div-mid:        #eceae4;
+
+      --grid-line:      #e4e3dc;
+      --shadow:         0 12px 28px rgba(20,30,26,0.10);
+    }
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg-page:        #f4f6f4;
+    --surface-1:      #ffffff;
+    --surface-2:      #fbfcfa;
+    --surface-3:      #f0f2ef;
+    --text-primary:   #0c1210;
+    --text-secondary: #4c5551;
+    --text-muted:     #838d89;
+    --border:         rgba(12,18,16,0.10);
+    --border-strong:  rgba(12,18,16,0.18);
+    --accent:         #0f7a72;
+    --accent-contrast:#ffffff;
+    --accent-soft:    rgba(15,122,114,0.10);
+    --good:           #0ca30c;
+    --warning:        #fab219;
+    --serious:        #ec835a;
+    --critical:       #d03b3b;
+    --muted-fill:     rgba(76,85,81,0.10);
+    --good-ink:       #157a37;
+    --critical-ink:   #b3261e;
+    --warning-ink:    #8a5a00;
+    --seq-blue-1:     #cde2fb;
+    --seq-blue-2:     #6da7ec;
+    --seq-blue-3:     #2a78d6;
+    --seq-blue-4:     #184f95;
+    --div-blue:       #2a78d6;
+    --div-red:        #c8342f;
+    --div-mid:        #eceae4;
+    --grid-line:      #e4e3dc;
+    --shadow:         0 12px 28px rgba(20,30,26,0.10);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg-page);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  a { color: var(--accent); }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  .shell {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 20px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---------- Topbar ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand .mark {
+    width: 30px; height: 30px; border-radius: 7px;
+    background: var(--accent-soft); border: 1px solid var(--border-strong);
+    display: grid; place-items: center; flex: none;
+  }
+  .brand .mark svg { width: 16px; height: 16px; stroke: var(--accent); }
+  .brand h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.01em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .brand .tag {
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field label {
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  input, select, button {
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 7px 10px;
+  }
+  input.num-input, .num-input { font-family: var(--font-mono); }
+  input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  input#symbol { width: 110px; text-transform: uppercase; }
+  input#equity { width: 100px; }
+  select#timeframe { width: 74px; }
+  select#bars { width: 82px; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: var(--accent);
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 16px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-primary:active { filter: brightness(0.96); }
+  .btn-primary[disabled] { opacity: 0.55; cursor: progress; filter: none; }
+
+  .mode-toggle {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface-2); border: 1px solid var(--border-strong);
+    border-radius: 7px; padding: 3px;
+  }
+  .mode-toggle button {
+    border: none; background: transparent; padding: 5px 10px; cursor: pointer;
+    font-size: 12px; font-weight: 500; border-radius: 5px; color: var(--text-secondary);
+  }
+  .mode-toggle button.active { background: var(--accent); color: var(--accent-contrast); }
+
+  .api-row { display: none; align-items: center; gap: 6px; }
+  .api-row.visible { display: flex; }
+  input#apiBase { width: 220px; }
+
+  /* ---------- Status ticker ---------- */
+  .ticker {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    font-size: 12px; color: var(--text-secondary);
+    padding: 0 4px;
+  }
+  .ticker .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); flex: none; }
+  .ticker .dot.live { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
+  .ticker .sep { color: var(--border-strong); }
+
+  /* ---------- Cockpit layout ---------- */
+  .cockpit {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .cockpit { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+  }
+  .panel-head h2 {
+    font-family: var(--font-display); font-weight: 600; font-size: 14px;
+    letter-spacing: 0.02em; margin: 0; color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+
+  #chart { height: 420px; width: 100%; }
+  .chart-legend {
+    display: flex; gap: 16px; flex-wrap: wrap; padding: 10px 16px;
+    border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted);
+  }
+  .chart-legend .item { display: flex; align-items: center; gap: 5px; }
+  .chart-legend .swatch { width: 10px; height: 2px; border-radius: 1px; }
+
+  /* ---------- Instrument stack ---------- */
+  .instrument-stack { display: flex; flex-direction: column; gap: 16px; }
+
+  .signal-top { padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; }
+  .action-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .action-badge {
+    font-family: var(--font-display); font-weight: 700; font-size: 26px;
+    letter-spacing: 0.02em; padding: 6px 4px; text-wrap: balance;
+  }
+  .action-badge.buy { color: var(--good-ink); }
+  .action-badge.sell { color: var(--critical-ink); }
+  .action-badge.wait { color: var(--warning-ink); }
+  .action-badge.no_trade { color: var(--text-muted); }
+
+  .tier-chip {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong);
+    color: var(--text-secondary); white-space: nowrap;
+  }
+  .tier-chip.a-plus { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  .meter-block { display: flex; flex-direction: column; gap: 5px; }
+  .meter-label {
+    display: flex; justify-content: space-between; font-size: 11px;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .meter-label .val { font-family: var(--font-mono); color: var(--text-secondary); }
+  .meter-track {
+    height: 8px; border-radius: 5px; background: var(--surface-3);
+    border: 1px solid var(--border); overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%; border-radius: 5px 0 0 5px;
+    background: linear-gradient(90deg, var(--seq-blue-2), var(--seq-blue-3));
+    transition: width 0.5s ease;
+  }
+
+  .diverge-track {
+    position: relative; height: 8px; border-radius: 5px; background: var(--surface-3);
+    border: 1px solid var(--border); overflow: hidden;
+  }
+  .diverge-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--border-strong); }
+  .diverge-fill { position: absolute; top: 0; bottom: 0; transition: all 0.5s ease; }
+
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .info-chip {
+    font-size: 11px; padding: 4px 9px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border-strong);
+    color: var(--text-secondary); display: inline-flex; align-items: center; gap: 5px;
+  }
+  .info-chip .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  .filters-note { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+  .filters-note b { color: var(--text-secondary); font-weight: 600; }
+
+  /* ---------- Trade plan ---------- */
+  .trade-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .trade-table td { padding: 9px 16px; border-bottom: 1px solid var(--border); }
+  .trade-table tr:last-child td { border-bottom: none; }
+  .trade-table td.label { color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; width: 40%; }
+  .trade-table td.value { text-align: right; font-family: var(--font-mono); font-weight: 500; }
+  .trade-table td.value.pos { color: var(--good-ink); }
+  .trade-table td.value.neg { color: var(--critical-ink); }
+  .empty-plan { padding: 24px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+  /* ---------- Engine cluster ---------- */
+  .cluster-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 2px 4px; }
+  .cluster-head h2 {
+    font-family: var(--font-display); font-weight: 600; font-size: 15px;
+    letter-spacing: 0.02em; margin: 0; text-transform: uppercase; color: var(--text-secondary);
+  }
+  .cluster-head span { font-size: 11px; color: var(--text-muted); }
+
+  .engine-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .engine-card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 11px;
+    padding: 13px 14px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .engine-card .head { display: flex; align-items: center; gap: 8px; }
+  .engine-card .icon {
+    width: 26px; height: 26px; border-radius: 7px; flex: none;
+    display: grid; place-items: center; background: var(--surface-3); border: 1px solid var(--border);
+  }
+  .engine-card .icon svg { width: 15px; height: 15px; stroke: var(--text-secondary); fill: none; }
+  .engine-card .name { font-weight: 600; font-size: 13px; }
+  .engine-card .bias-line { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+  .engine-card .bias-label { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .engine-card .bias-label.bullish { color: var(--good-ink); }
+  .engine-card .bias-label.bearish { color: var(--critical-ink); }
+  .engine-card .bias-label.neutral { color: var(--text-muted); }
+  .engine-card .score-val { font-family: var(--font-mono); color: var(--text-secondary); }
+  .engine-card .bar-track { height: 6px; border-radius: 4px; background: var(--surface-3); border: 1px solid var(--border); overflow: hidden; }
+  .engine-card .bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+  .engine-card .bar-fill.bullish { background: var(--good); }
+  .engine-card .bar-fill.bearish { background: var(--critical); }
+  .engine-card .bar-fill.neutral { background: var(--text-muted); }
+  .engine-card .detail { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+  /* ---------- Sentiment control ---------- */
+  .sentiment-panel { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .sentiment-panel .row { display: flex; align-items: center; gap: 10px; }
+  input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .sentiment-panel .readout { font-family: var(--font-mono); font-size: 12px; width: 46px; text-align: right; }
+
+  /* ---------- Footer placard ---------- */
+  .placard {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 13px 16px; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 12px;
+    font-size: 11.5px; color: var(--text-muted); line-height: 1.6;
+  }
+  .placard svg { width: 15px; height: 15px; stroke: var(--warning); flex: none; margin-top: 1px; }
+  .placard b { color: var(--text-secondary); }
+
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l4-4 4 6 4-9 4 5 2-3"/></svg>
+      </span>
+      <div>
+        <h1>Ranbir Copilot</h1>
+        <div class="tag">Regime-Aware AI Trading Cockpit</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="field">
+        <label for="symbol">Symbol</label>
+        <input id="symbol" type="text" value="BTCUSDT" maxlength="16" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="timeframe">TF</label>
+        <select id="timeframe">
+          <option value="1m">1m</option>
+          <option value="3m">3m</option>
+          <option value="5m" selected>5m</option>
+          <option value="15m">15m</option>
+          <option value="1h">1h</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="bars">Bars</label>
+        <select id="bars">
+          <option value="220">220</option>
+          <option value="300" selected>300</option>
+          <option value="500">500</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="equity">Equity</label>
+        <input id="equity" class="num-input" type="number" value="100000" min="1000" step="1000" />
+      </div>
+      <div class="field">
+        <label id="modeLabel">Data source</label>
+        <div class="mode-toggle" role="group" aria-labelledby="modeLabel">
+          <button id="modeDemo" class="active" type="button">Demo</button>
+          <button id="modeLive" type="button">Live API</button>
+        </div>
+      </div>
+      <div class="field api-row" id="apiRow">
+        <label for="apiBase">Backend URL</label>
+        <input id="apiBase" type="text" value="http://127.0.0.1:8000" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <button id="analyzeBtn" class="btn-primary" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+          Analyze
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ticker" id="ticker">
+    <span class="dot" id="tickerDot"></span>
+    <span id="tickerSource">Synthetic demo feed</span>
+    <span class="sep">·</span>
+    <span id="tickerRegime">Regime —</span>
+    <span class="sep">·</span>
+    <span id="tickerUpdated">Not analyzed yet</span>
+  </div>
+
+  <main class="cockpit">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Windshield · Price</h2>
+        <span class="tag num" id="lastPrice" style="font-size:13px;color:var(--text-secondary);">—</span>
+      </div>
+      <div id="chart" role="img" aria-label="Candlestick price chart with AI-generated entry, stop loss and target lines"></div>
+      <div class="chart-legend">
+        <span class="item"><span class="swatch" style="background:var(--good)"></span>Entry / Target</span>
+        <span class="item"><span class="swatch" style="background:var(--critical)"></span>Stop Loss</span>
+        <span class="item"><span class="swatch" style="background:var(--text-muted)"></span>Grid: price action only, not investment advice</span>
+      </div>
+    </section>
+
+    <aside class="instrument-stack">
+      <div class="panel signal-top">
+        <div class="action-row">
+          <div>
+            <div class="action-badge no_trade" id="actionBadge">—</div>
+            <div class="tag" id="symbolEcho" style="font-size:11px;color:var(--text-muted);">Awaiting analysis</div>
+          </div>
+          <span class="tier-chip" id="tierChip">—</span>
+        </div>
+
+        <div class="meter-block">
+          <div class="meter-label"><span>AI Confidence</span><span class="val num" id="confidenceVal">0%</span></div>
+          <div class="meter-track"><div class="meter-fill" id="confidenceFill" style="width:0%"></div></div>
+        </div>
+
+        <div class="meter-block">
+          <div class="meter-label"><span>Net Directional Score</span><span class="val num" id="netVal">0</span></div>
+          <div class="diverge-track"><div class="diverge-mid"></div><div class="diverge-fill" id="netFill"></div></div>
+        </div>
+
+        <div class="chip-row">
+          <span class="info-chip"><span class="dot" id="regimeDot" style="background:var(--text-muted)"></span><span id="regimeChip">Regime —</span></span>
+          <span class="info-chip"><span class="dot" id="mlDot" style="background:var(--text-muted)"></span><span id="mlChip">ML —</span></span>
+        </div>
+
+        <div class="filters-note" id="filtersNote">Run an analysis to see the copilot's read on this symbol.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Trade Plan</h2></div>
+        <div id="tradePlanBody"><div class="empty-plan">No trade plan — waiting for a BUY/SELL signal.</div></div>
+      </div>
+
+      <div class="panel sentiment-panel">
+        <div class="panel-head" style="padding:0;border:none;"><h2>News Sentiment Override</h2></div>
+        <div class="row">
+          <input type="range" id="sentiment" min="-100" max="100" value="0" step="5" />
+          <span class="readout num" id="sentimentVal">0.00</span>
+        </div>
+        <div class="detail" style="font-size:11px;color:var(--text-muted);">Bearish −1.0 to Bullish +1.0 · nudges final confidence by up to ±5 pts, same rule the backend applies to <span class="num">BTC_ETH_SENTIMENT.csv</span>.</div>
+      </div>
+    </aside>
+  </main>
+
+  <section>
+    <div class="cluster-head">
+      <h2>Engine Cluster</h2>
+      <span id="clusterWeights">Trend 25% · Structure 20% · Volume 15% · Momentum 15% · Smart Money 15% · Regime 10%</span>
+    </div>
+    <div class="engine-grid" id="engineGrid"></div>
+  </section>
+
+  <footer class="placard">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+    <div>
+      <b>Not financial advice.</b> Demo mode runs entirely in this browser on a synthetic regime-switching random walk — it is a pipeline demonstration, not a live-market read. Live API mode calls a locally-run Ranbir backend (<span class="num">backend/</span> in this repo) which still ships an unvalidated demo ML model. Validate against real historical data before risking capital.
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =========================================================
+     0. Small utilities
+     ========================================================= */
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const round1 = (v) => Math.round(v * 10) / 10;
+
+  function mulberry32(seed) {
+    return function () {
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hashString(s) {
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
+    return h >>> 0;
+  }
+  function gaussian(rng, mean, std) {
+    let u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    const z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    return mean + z * std;
+  }
+
+  /* =========================================================
+     1. Synthetic OHLCV provider (mirrors backend's regime-switching walk)
+     ========================================================= */
+  const TF_MINUTES = { "1m": 1, "3m": 3, "5m": 5, "15m": 15, "1h": 60 };
+
+  function generateSynthetic(symbol, bars, timeframe) {
+    const rng = mulberry32(hashString(symbol));
+    const regimes = ["trend_up", "trend_down", "range", "volatile"];
+    const drift = { trend_up: 0.0009, trend_down: -0.0009, range: 0.0, volatile: 0.0 };
+    const vol = { trend_up: 0.004, trend_down: 0.004, range: 0.002, volatile: 0.012 };
+
+    let price = 50 + (hashString(symbol) % 500);
+    const regimeLen = Math.max(20, Math.floor(bars / 8));
+    let regime = regimes[Math.floor(rng() * regimes.length)];
+    let stepsLeft = regimeLen;
+
+    const closes = [], vols = [];
+    for (let i = 0; i < bars; i++) {
+      if (stepsLeft <= 0) { regime = regimes[Math.floor(rng() * regimes.length)]; stepsLeft = regimeLen; }
+      price *= 1 + gaussian(rng, drift[regime], vol[regime]);
+      price = Math.max(price, 0.01);
+      closes.push(price);
+      const baseVol = 1000 * (regime === "volatile" ? 2.5 : 1);
+      vols.push(Math.max(1, gaussian(rng, baseVol, baseVol * 0.4)));
+      stepsLeft--;
+    }
+
+    const opens = closes.map((c, i) => (i === 0 ? c : closes[i - 1]));
+    const highs = opens.map((o, i) => Math.max(o, closes[i]) * (1 + Math.abs(gaussian(rng, 0, 0.0015))));
+    const lows = opens.map((o, i) => Math.min(o, closes[i]) * (1 - Math.abs(gaussian(rng, 0, 0.0015))));
+
+    const tfMin = TF_MINUTES[timeframe] || 5;
+    const nowSec = Math.floor(Date.now() / 1000 / 60) * 60;
+    const times = [];
+    for (let i = 0; i < bars; i++) times.push(nowSec - (bars - 1 - i) * tfMin * 60);
+
+    return { time: times, open: opens, high: highs, low: lows, close: closes, volume: vols };
+  }
+
+  /* =========================================================
+     2. Indicators (array-based ports of app/utils/indicators.py)
+     ========================================================= */
+  function ema(values, period) {
+    const alpha = 2 / (period + 1);
+    const out = new Array(values.length);
+    out[0] = values[0];
+    for (let i = 1; i < values.length; i++) out[i] = alpha * values[i] + (1 - alpha) * out[i - 1];
+    return out;
+  }
+  function rsi(values, period) {
+    const out = new Array(values.length).fill(50);
+    let avgGain = 0, avgLoss = 0;
+    const alpha = 1 / period;
+    for (let i = 1; i < values.length; i++) {
+      const delta = values[i] - values[i - 1];
+      const gain = Math.max(delta, 0), loss = Math.max(-delta, 0);
+      avgGain = i === 1 ? gain : alpha * gain + (1 - alpha) * avgGain;
+      avgLoss = i === 1 ? loss : alpha * loss + (1 - alpha) * avgLoss;
+      out[i] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+    }
+    return out;
+  }
+  function macdHist(values) {
+    const fast = ema(values, 12), slow = ema(values, 26);
+    const macdLine = fast.map((v, i) => v - slow[i]);
+    const signal = ema(macdLine, 9);
+    return macdLine.map((v, i) => v - signal[i]);
+  }
+  function trueRange(high, low, close) {
+    const out = new Array(high.length);
+    out[0] = high[0] - low[0];
+    for (let i = 1; i < high.length; i++) {
+      out[i] = Math.max(high[i] - low[i], Math.abs(high[i] - close[i - 1]), Math.abs(low[i] - close[i - 1]));
+    }
+    return out;
+  }
+  function wilderSmooth(values, period) {
+    const alpha = 1 / period;
+    const out = new Array(values.length);
+    out[0] = values[0];
+    for (let i = 1; i < values.length; i++) out[i] = alpha * values[i] + (1 - alpha) * out[i - 1];
+    return out;
+  }
+  function atr(high, low, close, period) {
+    return wilderSmooth(trueRange(high, low, close), period);
+  }
+  function adx(high, low, close, period) {
+    const n = high.length;
+    const plusDM = new Array(n).fill(0), minusDM = new Array(n).fill(0);
+    for (let i = 1; i < n; i++) {
+      const up = high[i] - high[i - 1], down = low[i - 1] - low[i];
+      plusDM[i] = (up > down && up > 0) ? up : 0;
+      minusDM[i] = (down > up && down > 0) ? down : 0;
+    }
+    const tr = trueRange(high, low, close);
+    const atrSm = wilderSmooth(tr, period);
+    const plusDI = wilderSmooth(plusDM, period).map((v, i) => atrSm[i] ? (100 * v) / atrSm[i] : 0);
+    const minusDI = wilderSmooth(minusDM, period).map((v, i) => atrSm[i] ? (100 * v) / atrSm[i] : 0);
+    const dx = plusDI.map((v, i) => {
+      const sum = v + minusDI[i];
+      return sum ? (100 * Math.abs(v - minusDI[i])) / sum : 0;
+    });
+    return { plusDI, minusDI, adx: wilderSmooth(dx, period) };
+  }
+  function vwap(high, low, close, volume) {
+    const out = new Array(close.length);
+    let cumPV = 0, cumV = 0;
+    for (let i = 0; i < close.length; i++) {
+      const typical = (high[i] + low[i] + close[i]) / 3;
+      cumPV += typical * volume[i];
+      cumV += volume[i];
+      out[i] = cumV ? cumPV / cumV : typical;
+    }
+    return out;
+  }
+  function roc(values, period) {
+    return values.map((v, i) => (i >= period && values[i - period] ? (v / values[i - period] - 1) * 100 : 0));
+  }
+  function relativeVolume(volume, period) {
+    return volume.map((v, i) => {
+      if (i < period) return 1;
+      let sum = 0;
+      for (let k = i - period; k < i; k++) sum += volume[k];
+      const avg = sum / period;
+      return avg ? v / avg : 1;
+    });
+  }
+  function swingPoints(high, low, lookback) {
+    const n = high.length;
+    const swingHigh = new Array(n).fill(false), swingLow = new Array(n).fill(false);
+    for (let i = lookback; i < n - lookback; i++) {
+      let isHigh = true, isLow = true;
+      for (let k = i - lookback; k <= i + lookback; k++) {
+        if (high[k] > high[i]) isHigh = false;
+        if (low[k] < low[i]) isLow = false;
+      }
+      swingHigh[i] = isHigh;
+      swingLow[i] = isLow;
+    }
+    return { swingHigh, swingLow };
+  }
+
+  /* =========================================================
+     3. Quant engines (ports of app/engines/*.py)
+     ========================================================= */
+  const BIAS = { BULLISH: "BULLISH", BEARISH: "BEARISH", NEUTRAL: "NEUTRAL" };
+
+  function lastN(arr, n) { return arr.slice(Math.max(0, arr.length - n)); }
+  function last(arr) { return arr[arr.length - 1]; }
+
+  function analyzeTrend(bars) {
+    const { close } = bars;
+    const e20 = ema(close, 20), e50 = ema(close, 50), e200 = ema(close, Math.min(200, close.length));
+    const vw = vwap(bars.high, bars.low, close, bars.volume);
+    const adxRes = adx(bars.high, bars.low, close, 14);
+    const price = last(close);
+    const [lE20, lE50, lE200, lVw, lAdx] = [last(e20), last(e50), last(e200), last(vw), last(adxRes.adx)];
+
+    const bull = [price > lE20, lE20 > lE50, lE50 > lE200, price > lVw].filter(Boolean).length;
+    const bear = [price < lE20, lE20 < lE50, lE50 < lE200, price < lVw].filter(Boolean).length;
+    const bias = bull > bear ? BIAS.BULLISH : bear > bull ? BIAS.BEARISH : BIAS.NEUTRAL;
+    const votes = Math.max(bull, bear);
+    const score = round1(0.6 * (votes / 4) * 100 + 0.4 * Math.min(100, (lAdx / 40) * 100));
+    return { name: "trend", bias, score, details: { ema20: lE20, ema50: lE50, adx: lAdx, aligned_votes: votes } };
+  }
+
+  function analyzeStructure(bars, lookback) {
+    const swings = swingPoints(bars.high, bars.low, lookback);
+    const highs = [], lows = [];
+    for (let i = 0; i < bars.high.length; i++) {
+      if (swings.swingHigh[i]) highs.push(bars.high[i]);
+      if (swings.swingLow[i]) lows.push(bars.low[i]);
+    }
+    const rh = lastN(highs, 3), rl = lastN(lows, 3);
+    const makingHHHL = rh.length >= 2 && rh[rh.length - 1] > rh[rh.length - 2] && rl.length >= 2 && rl[rl.length - 1] > rl[rl.length - 2];
+    const makingLHLL = rh.length >= 2 && rh[rh.length - 1] < rh[rh.length - 2] && rl.length >= 2 && rl[rl.length - 1] < rl[rl.length - 2];
+    const price = last(bars.close);
+    const bosUp = rh.length >= 1 && price > rh[rh.length - 1];
+    const bosDown = rl.length >= 1 && price < rl[rl.length - 1];
+    const chochBull = makingLHLL && bosUp;
+    const chochBear = makingHHHL && bosDown;
+
+    let bias, score;
+    if (chochBull || (makingHHHL && bosUp)) { bias = BIAS.BULLISH; score = chochBull ? 85 : 70; }
+    else if (chochBear || (makingLHLL && bosDown)) { bias = BIAS.BEARISH; score = chochBear ? 85 : 70; }
+    else if (makingHHHL) { bias = BIAS.BULLISH; score = 60; }
+    else if (makingLHLL) { bias = BIAS.BEARISH; score = 60; }
+    else { bias = BIAS.NEUTRAL; score = 35; }
+
+    return { name: "structure", bias, score, details: { recent_swing_highs: rh, recent_swing_lows: rl, making_hh_hl: makingHHHL, making_lh_ll: makingLHLL } };
+  }
+
+  function analyzeVolume(bars, window) {
+    const relVol = relativeVolume(bars.volume, window);
+    const lastRelVol = last(relVol);
+    const n = bars.close.length;
+    let upVol = 0, downVol = 0;
+    for (let i = Math.max(0, n - window); i < n; i++) {
+      if (bars.close[i] >= bars.open[i]) upVol += bars.volume[i]; else downVol += bars.volume[i];
+    }
+    const total = upVol + downVol;
+    const buyPressure = total > 0 ? upVol / total : 0.5;
+    const bias = buyPressure > 0.58 ? BIAS.BULLISH : buyPressure < 0.42 ? BIAS.BEARISH : BIAS.NEUTRAL;
+    const score = round1(0.65 * Math.abs(buyPressure - 0.5) * 2 * 100 + 0.35 * Math.min(100, (lastRelVol / 3) * 100));
+    return { name: "volume", bias, score, details: { relative_volume: lastRelVol, buy_pressure: buyPressure } };
+  }
+
+  function analyzeMomentum(bars) {
+    const rsiArr = rsi(bars.close, 14);
+    const hist = macdHist(bars.close);
+    const rocArr = roc(bars.close, 10);
+    const rsiVal = last(rsiArr), histLast = last(hist), histPrev = hist[hist.length - 2] ?? histLast, rocVal = last(rocArr);
+    const bull = [rsiVal > 55, histLast > 0, histLast > histPrev, rocVal > 0].filter(Boolean).length;
+    const bear = [rsiVal < 45, histLast < 0, histLast < histPrev, rocVal < 0].filter(Boolean).length;
+    const bias = bull > bear ? BIAS.BULLISH : bear > bull ? BIAS.BEARISH : BIAS.NEUTRAL;
+    const score = round1((Math.max(bull, bear) / 4) * 100);
+    return { name: "momentum", bias, score, details: { rsi: rsiVal, macd_hist: histLast, roc: rocVal } };
+  }
+
+  function analyzeSmartMoney(bars, lookback) {
+    const swings = swingPoints(bars.high, bars.low, lookback);
+    const priorLows = [], priorHighs = [];
+    for (let i = 0; i < bars.close.length - 1; i++) {
+      if (swings.swingLow[i]) priorLows.push(bars.low[i]);
+      if (swings.swingHigh[i]) priorHighs.push(bars.high[i]);
+    }
+    const li = bars.close.length - 1;
+    let sweptLow = false, sweptHigh = false;
+    if (priorLows.length) { const ref = priorLows[priorLows.length - 1]; sweptLow = bars.low[li] < ref && bars.close[li] > ref; }
+    if (priorHighs.length) { const ref = priorHighs[priorHighs.length - 1]; sweptHigh = bars.high[li] > ref && bars.close[li] < ref; }
+
+    let bullFvg = false, bearFvg = false;
+    if (bars.close.length >= 3) {
+      bullFvg = bars.low[li] > bars.high[li - 2];
+      bearFvg = bars.high[li] < bars.low[li - 2];
+    }
+
+    let bullOb = false, bearOb = false;
+    if (bars.close.length >= 6) {
+      const bodies = [];
+      for (let i = Math.max(0, li - 19); i <= li; i++) bodies.push(Math.abs(bars.close[i] - bars.open[i]));
+      const avgBody = bodies.reduce((a, b) => a + b, 0) / bodies.length;
+      const lastMove = bars.close[li] - bars.close[li - 1];
+      if (avgBody > 0 && Math.abs(lastMove) > 1.5 * avgBody) {
+        const prevGreen = bars.close[li - 1] > bars.open[li - 1];
+        if (lastMove > 0 && !prevGreen) bullOb = true;
+        else if (lastMove < 0 && prevGreen) bearOb = true;
+      }
+    }
+
+    const relVol = last(relativeVolume(bars.volume, 20));
+    const volumeConfirmed = relVol >= 1.3;
+    const bullCount = [sweptLow, bullFvg, bullOb].filter(Boolean).length;
+    const bearCount = [sweptHigh, bearFvg, bearOb].filter(Boolean).length;
+
+    let bias, raw;
+    if (bullCount > bearCount) { bias = BIAS.BULLISH; raw = bullCount; }
+    else if (bearCount > bullCount) { bias = BIAS.BEARISH; raw = bearCount; }
+    else { bias = BIAS.NEUTRAL; raw = 0; }
+    const score = Math.min(100, (raw / 3) * 80 + (volumeConfirmed && raw > 0 ? 15 : 0));
+
+    return { name: "smart_money", bias, score: round1(score), details: { swept_low: sweptLow, swept_high: sweptHigh, bullish_fvg: bullFvg, bearish_fvg: bearFvg, bullish_ob: bullOb, bearish_ob: bearOb, volume_confirmed: volumeConfirmed } };
+  }
+
+  function detectRegime(bars) {
+    const e20 = ema(bars.close, 20), e50 = ema(bars.close, 50);
+    const adxRes = adx(bars.high, bars.low, bars.close, 14);
+    const atrArr = atr(bars.high, bars.low, bars.close, 14);
+    const price = last(bars.close);
+    const lastAdx = last(adxRes.adx);
+    const atrPct = (last(atrArr) / price) * 100;
+
+    const histLen = Math.min(50, bars.close.length);
+    let below = 0;
+    const atrPctHist = [];
+    for (let i = bars.close.length - histLen; i < bars.close.length; i++) atrPctHist.push((atrArr[i] / bars.close[i]) * 100);
+    atrPctHist.forEach((v) => { if (v < atrPct) below++; });
+    const atrPercentile = (below / atrPctHist.length) * 100;
+
+    const emaSlope = bars.close.length > 10 ? ((e20[e20.length - 1] - e20[e20.length - 11]) / price) * 100 : 0;
+    const trending = lastAdx >= 22;
+    const emaBullish = last(e20) > last(e50);
+
+    const win = lastN(bars.high, 20), winLow = lastN(bars.low, 20);
+    const maxHigh = Math.max(...win);
+    const breakout = price >= maxHigh * 0.999;
+
+    let regime;
+    if (atrPercentile >= 85 && !trending) regime = "HIGH_VOLATILITY";
+    else if (breakout) regime = "BREAKOUT";
+    else if (trending && emaBullish) regime = "TRENDING_UP";
+    else if (trending && !emaBullish) regime = "TRENDING_DOWN";
+    else regime = "RANGING";
+
+    return { regime, adx: lastAdx, atr_pct: atrPct, atr_percentile: atrPercentile, ema_slope_pct: emaSlope };
+  }
+
+  function regimeToEngineResult(info) {
+    let bias, score;
+    if (info.regime === "TRENDING_UP") { bias = BIAS.BULLISH; score = Math.min(100, (info.adx / 40) * 100); }
+    else if (info.regime === "TRENDING_DOWN") { bias = BIAS.BEARISH; score = Math.min(100, (info.adx / 40) * 100); }
+    else if (info.regime === "BREAKOUT") { bias = info.ema_slope_pct >= 0 ? BIAS.BULLISH : BIAS.BEARISH; score = 75; }
+    else { bias = BIAS.NEUTRAL; score = 30; }
+    return { name: "regime", bias, score: round1(score), details: info };
+  }
+
+  /* ---- Heuristic ML confirmation layer (client-side stand-in; the real
+     trained sklearn model lives only in the Python backend / Live API mode) ---- */
+  function heuristicMLConfirmation(bars) {
+    const rsiVal = last(rsi(bars.close, 14));
+    const histLast = last(macdHist(bars.close));
+    const rocVal = last(roc(bars.close, 10));
+    const e20 = ema(bars.close, 20);
+    const slope = bars.close.length > 5 ? (e20[e20.length - 1] - e20[e20.length - 6]) / last(bars.close) : 0;
+
+    const s = clamp(0.30 * ((rsiVal - 50) / 50) + 0.25 * Math.sign(histLast) + 0.25 * clamp(rocVal / 5, -1, 1) + 0.20 * clamp(slope * 40, -1, 1), -1.4, 1.4);
+    let probUp = 1 / (1 + Math.exp(-4 * s));
+    let probDown = 1 - probUp;
+    const neutralWeight = Math.max(0, 1 - Math.abs(s) * 2.6);
+    probUp *= 1 - neutralWeight * 0.5;
+    probDown *= 1 - neutralWeight * 0.5;
+    const probNeutral = Math.max(0, 1 - probUp - probDown);
+
+    const bias = probUp >= probDown && probUp >= probNeutral ? BIAS.BULLISH : probDown >= probUp && probDown >= probNeutral ? BIAS.BEARISH : BIAS.NEUTRAL;
+    const score = Math.max(probUp, probDown, probNeutral) * 100;
+    return { bias, score: round1(score), details: { source: "heuristic-demo", prob_up: probUp, prob_down: probDown, prob_neutral: probNeutral } };
+  }
+
+  /* =========================================================
+     4. Ensemble, risk, decision (ports of ensemble.py / risk.py / decision.py)
+     ========================================================= */
+  const WEIGHTS = { trend: 0.25, structure: 0.20, volume: 0.15, momentum: 0.15, smart_money: 0.15, regime: 0.10 };
+  const CFG = {
+    NO_TRADE_CONFIDENCE: 70, A_PLUS_CONFIDENCE: 85, A_PLUS_MIN_RR: 2.0,
+    ATR_SL_MULTIPLIER: 1.5, LOW_VOLUME_REL_THRESHOLD: 0.6, LOW_VOLUME_PENALTY: 15,
+    RANGING_PENALTY_MULT: 0.75, COUNTER_REGIME_PENALTY_MULT: 0.6,
+    NEAR_STRUCTURE_PROXIMITY_PCT: 0.3, NEAR_STRUCTURE_PENALTY: 10,
+    ML_AGREEMENT_WEIGHT: 0.35, ML_DISAGREEMENT_PENALTY: 15, SENTIMENT_MAX_ADJUSTMENT: 5,
+  };
+
+  function directional(result) {
+    if (result.bias === BIAS.BULLISH) return result.score;
+    if (result.bias === BIAS.BEARISH) return -result.score;
+    return 0;
+  }
+
+  function runEnsemble(bars, symbol, sentimentScore) {
+    const engines = {
+      trend: analyzeTrend(bars),
+      structure: analyzeStructure(bars, 3),
+      volume: analyzeVolume(bars, 20),
+      momentum: analyzeMomentum(bars),
+      smart_money: analyzeSmartMoney(bars, 3),
+    };
+    const regimeInfo = detectRegime(bars);
+    engines.regime = regimeToEngineResult(regimeInfo);
+
+    const net = Object.entries(WEIGHTS).reduce((sum, [name, w]) => sum + w * directional(engines[name]), 0);
+    const quantBias = net > 2 ? BIAS.BULLISH : net < -2 ? BIAS.BEARISH : BIAS.NEUTRAL;
+    const quantConfidence = Math.min(100, Math.abs(net));
+
+    const ml = heuristicMLConfirmation(bars);
+    let confidence;
+    if (ml.bias === quantBias && quantBias !== BIAS.NEUTRAL) {
+      confidence = (1 - CFG.ML_AGREEMENT_WEIGHT) * quantConfidence + CFG.ML_AGREEMENT_WEIGHT * ml.score;
+    } else {
+      confidence = Math.max(0, quantConfidence - CFG.ML_DISAGREEMENT_PENALTY);
+    }
+    const finalBias = quantBias;
+    const filters = [];
+
+    if (regimeInfo.regime === "RANGING" && finalBias !== BIAS.NEUTRAL) { confidence *= CFG.RANGING_PENALTY_MULT; filters.push("Ranging market discount"); }
+    const counterRegime = (regimeInfo.regime === "TRENDING_UP" && finalBias === BIAS.BEARISH) || (regimeInfo.regime === "TRENDING_DOWN" && finalBias === BIAS.BULLISH);
+    if (counterRegime) { confidence *= CFG.COUNTER_REGIME_PENALTY_MULT; filters.push("Counter-regime penalty"); }
+    if (engines.volume.details.relative_volume < CFG.LOW_VOLUME_REL_THRESHOLD) { confidence -= CFG.LOW_VOLUME_PENALTY; filters.push("Low volume penalty"); }
+
+    const price = last(bars.close);
+    const rh = engines.structure.details.recent_swing_highs, rl = engines.structure.details.recent_swing_lows;
+    if (finalBias === BIAS.BULLISH && rh.length) {
+      const nearestHigh = Math.max(...rh);
+      const dist = ((nearestHigh - price) / price) * 100;
+      if (dist >= 0 && dist <= CFG.NEAR_STRUCTURE_PROXIMITY_PCT) { confidence -= CFG.NEAR_STRUCTURE_PENALTY; filters.push("Near resistance penalty"); }
+    }
+    if (finalBias === BIAS.BEARISH && rl.length) {
+      const nearestLow = Math.min(...rl);
+      const dist = ((price - nearestLow) / price) * 100;
+      if (dist >= 0 && dist <= CFG.NEAR_STRUCTURE_PROXIMITY_PCT) { confidence -= CFG.NEAR_STRUCTURE_PENALTY; filters.push("Near support penalty"); }
+    }
+
+    let sentimentAdjustment = 0;
+    if (finalBias === BIAS.BULLISH) sentimentAdjustment = sentimentScore * CFG.SENTIMENT_MAX_ADJUSTMENT;
+    else if (finalBias === BIAS.BEARISH) sentimentAdjustment = -sentimentScore * CFG.SENTIMENT_MAX_ADJUSTMENT;
+    confidence += sentimentAdjustment;
+    confidence = round1(clamp(confidence, 0, 100));
+
+    return { bias: finalBias, confidence, net: round1(net), engines, ml, regime: regimeInfo, filters, sentimentScore, sentimentAdjustment: round1(sentimentAdjustment) };
+  }
+
+  function computeTradePlan(bars, bias, structureDetails, equity) {
+    const price = last(bars.close);
+    const atrVal = last(atr(bars.high, bars.low, bars.close, 14));
+    if (bias === BIAS.NEUTRAL) return null;
+
+    let stopLoss, targets, r;
+    if (bias === BIAS.BULLISH) {
+      const atrSl = price - CFG.ATR_SL_MULTIPLIER * atrVal;
+      const structureSl = structureDetails.recent_swing_lows.length ? Math.min(...structureDetails.recent_swing_lows) : atrSl;
+      stopLoss = Math.min(atrSl, structureSl);
+      r = price - stopLoss;
+      targets = [1, 2, 3].map((m) => price + m * r);
+    } else {
+      const atrSl = price + CFG.ATR_SL_MULTIPLIER * atrVal;
+      const structureSl = structureDetails.recent_swing_highs.length ? Math.max(...structureDetails.recent_swing_highs) : atrSl;
+      stopLoss = Math.max(atrSl, structureSl);
+      r = stopLoss - price;
+      targets = [1, 2, 3].map((m) => price - m * r);
+    }
+    r = Math.max(r, 1e-9);
+    const riskAmount = equity * 0.01;
+    const positionSize = riskAmount / r;
+    const riskRewardT1 = Math.abs(targets[0] - price) / r;
+    return { entry: price, stopLoss, targets, riskPerUnit: r, riskRewardT1, positionSize, riskAmount };
+  }
+
+  function decide(bars, symbol, equity, sentimentScore) {
+    const ensemble = runEnsemble(bars, symbol, sentimentScore);
+    const bias = ensemble.bias, confidence = ensemble.confidence;
+    const tradePlan = computeTradePlan(bars, bias, ensemble.engines.structure.details, equity);
+
+    let tier = "NO_TRADE", action = "NO_TRADE";
+    if (bias !== BIAS.NEUTRAL && confidence >= CFG.NO_TRADE_CONFIDENCE) {
+      const rr = tradePlan ? tradePlan.riskRewardT1 : 0;
+      const agreement = ["trend", "structure", "volume"].filter((n) => ensemble.engines[n].bias === bias).length;
+      if (confidence >= CFG.A_PLUS_CONFIDENCE && rr >= CFG.A_PLUS_MIN_RR && agreement === 3) {
+        tier = "A+"; action = bias === BIAS.BULLISH ? "BUY" : "SELL";
+      } else if (confidence >= CFG.NO_TRADE_CONFIDENCE) {
+        tier = "B";
+        action = rr >= 1.0 ? (bias === BIAS.BULLISH ? "BUY" : "SELL") : "WAIT";
+      }
+    }
+
+    return { action, tier, bias, confidence, ensemble, tradePlan };
+  }
+
+  /* =========================================================
+     5. Rendering
+     ========================================================= */
+  const ENGINE_META = {
+    trend: { label: "Trend", icon: '<path d="M3 17l5-6 4 3 6-9"/><path d="M14 5h4v4"/>' },
+    structure: { label: "Structure", icon: '<path d="M4 20V14h4v-4h4V6h4V4"/>' },
+    volume: { label: "Volume", icon: '<path d="M5 19V9M12 19V5M19 19v-7"/>' },
+    momentum: { label: "Momentum", icon: '<path d="M3 12h4l2-6 4 12 2-6h6"/>' },
+    smart_money: { label: "Smart Money", icon: '<circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/>' },
+    regime: { label: "Regime", icon: '<circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>' },
+    ml_confidence: { label: "ML Confirmation", icon: '<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 6h8M7 8l4 8M17 8l-4 8"/>' },
+  };
+
+  let chart, candleSeries, volSeries;
+  let entryLine = null, slLine = null, targetLines = [];
+
+  function themeColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (name) => cs.getPropertyValue(name).trim();
+    return {
+      bg: v("--surface-1"), grid: v("--grid-line"), text: v("--text-muted"),
+      up: v("--good"), down: v("--critical"), border: v("--border-strong"),
+    };
+  }
+
+  function initChart() {
+    const el = $("chart");
+    const colors = themeColors();
+    chart = LightweightCharts.createChart(el, {
+      layout: { background: { color: "transparent" }, textColor: colors.text, fontFamily: "IBM Plex Mono, monospace", fontSize: 11 },
+      grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } },
+      rightPriceScale: { borderColor: colors.border },
+      timeScale: { borderColor: colors.border, timeVisible: true, secondsVisible: false },
+      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+      autoSize: true,
+    });
+    candleSeries = chart.addCandlestickSeries({
+      upColor: colors.up, downColor: colors.down, borderVisible: false,
+      wickUpColor: colors.up, wickDownColor: colors.down,
+    });
+    volSeries = chart.addHistogramSeries({
+      priceFormat: { type: "volume" }, priceScaleId: "vol",
+      color: colors.grid,
+    });
+    chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+  }
+
+  function renderChart(bars) {
+    const candles = bars.time.map((t, i) => ({ time: t, open: bars.open[i], high: bars.high[i], low: bars.low[i], close: bars.close[i] }));
+    candleSeries.setData(candles);
+    const colors = themeColors();
+    const vols = bars.time.map((t, i) => ({ time: t, value: bars.volume[i], color: bars.close[i] >= bars.open[i] ? colors.up + "55" : colors.down + "55" }));
+    volSeries.setData(vols);
+    chart.timeScale().fitContent();
+    [entryLine, slLine, ...targetLines].forEach((l) => l && candleSeries.removePriceLine(l));
+    entryLine = null; slLine = null; targetLines = [];
+  }
+
+  function drawTradePlan(plan) {
+    [entryLine, slLine, ...targetLines].forEach((l) => l && candleSeries.removePriceLine(l));
+    entryLine = null; slLine = null; targetLines = [];
+    if (!plan) return;
+    const colors = themeColors();
+    entryLine = candleSeries.createPriceLine({ price: plan.entry, color: colors.text, lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dotted, title: "Entry" });
+    slLine = candleSeries.createPriceLine({ price: plan.stopLoss, color: colors.down, lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Solid, title: "SL" });
+    targetLines = plan.targets.map((t, i) => candleSeries.createPriceLine({ price: t, color: colors.up, lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed, title: "T" + (i + 1) }));
+  }
+
+  function biasClass(bias) { return bias === "BULLISH" ? "bullish" : bias === "BEARISH" ? "bearish" : "neutral"; }
+  function biasVar(bias) { return bias === "BULLISH" ? "var(--good)" : bias === "BEARISH" ? "var(--critical)" : "var(--text-muted)"; }
+
+  function renderEngineGrid(engines, mlResult) {
+    const order = ["trend", "structure", "volume", "momentum", "smart_money", "regime"];
+    const all = order.map((n) => engines[n]).concat([{ name: "ml_confidence", bias: mlResult.bias, score: mlResult.score, details: mlResult.details }]);
+    const grid = $("engineGrid");
+    grid.innerHTML = "";
+    all.forEach((r) => {
+      const meta = ENGINE_META[r.name];
+      const bc = biasClass(r.bias);
+      const card = document.createElement("div");
+      card.className = "engine-card";
+      let detailText = "";
+      if (r.name === "trend") detailText = `ADX ${round1(r.details.adx)} · ${r.details.aligned_votes}/4 aligned`;
+      else if (r.name === "structure") detailText = r.details.making_hh_hl ? "Making HH/HL" : r.details.making_lh_ll ? "Making LH/LL" : "No clear sequence";
+      else if (r.name === "volume") detailText = `Rel. vol ${r.details.relative_volume.toFixed(2)}× · buy pressure ${(r.details.buy_pressure * 100).toFixed(0)}%`;
+      else if (r.name === "momentum") detailText = `RSI ${round1(r.details.rsi)} · ROC ${round1(r.details.roc)}%`;
+      else if (r.name === "smart_money") detailText = [r.details.swept_low && "Liquidity sweep (low)", r.details.swept_high && "Liquidity sweep (high)", r.details.bullish_fvg && "Bullish FVG", r.details.bearish_fvg && "Bearish FVG", r.details.bullish_ob && "Bullish OB", r.details.bearish_ob && "Bearish OB"].filter(Boolean).join(" · ") || "No SMC signal";
+      else if (r.name === "regime") detailText = `${r.details.regime.replace("_", " ")} · ADX ${round1(r.details.adx)}`;
+      else if (r.name === "ml_confidence") detailText = r.details.source === "heuristic-demo" ? `Heuristic demo · Up ${(r.details.prob_up * 100).toFixed(0)}% / Dn ${(r.details.prob_down * 100).toFixed(0)}%` : `P(up) ${((r.details.prob_up ?? 0) * 100).toFixed(0)}% · trained model`;
+
+      card.innerHTML = `
+        <div class="head">
+          <span class="icon"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${meta.icon}</svg></span>
+          <span class="name">${meta.label}</span>
+        </div>
+        <div class="bias-line">
+          <span class="bias-label ${bc}">${r.bias}</span>
+          <span class="score-val">${round1(r.score)}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${bc}" style="width:${clamp(r.score, 0, 100)}%"></div></div>
+        <div class="detail">${detailText}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function fmtPrice(v) { return v < 1 ? v.toFixed(6) : v < 100 ? v.toFixed(4) : v.toFixed(2); }
+
+  function renderTradePlan(plan, bias) {
+    const body = $("tradePlanBody");
+    if (!plan) { body.innerHTML = '<div class="empty-plan">No trade plan — waiting for a BUY/SELL signal.</div>'; return; }
+    const isLong = bias === "BULLISH";
+    body.innerHTML = `
+      <table class="trade-table">
+        <tr><td class="label">Entry</td><td class="value num">${fmtPrice(plan.entry)}</td></tr>
+        <tr><td class="label">Stop Loss</td><td class="value num neg">${fmtPrice(plan.stopLoss)}</td></tr>
+        <tr><td class="label">Target 1 (1R)</td><td class="value num pos">${fmtPrice(plan.targets[0])}</td></tr>
+        <tr><td class="label">Target 2 (2R)</td><td class="value num pos">${fmtPrice(plan.targets[1])}</td></tr>
+        <tr><td class="label">Target 3 (3R)</td><td class="value num pos">${fmtPrice(plan.targets[2])}</td></tr>
+        <tr><td class="label">Risk : Reward (T1)</td><td class="value num">1 : ${plan.riskRewardT1.toFixed(2)}</td></tr>
+        <tr><td class="label">Position Size</td><td class="value num">${plan.positionSize.toFixed(4)}</td></tr>
+        <tr><td class="label">Risk Amount</td><td class="value num">${plan.riskAmount.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td></tr>
+      </table>`;
+  }
+
+  function renderSignal(result) {
+    const badge = $("actionBadge");
+    badge.textContent = result.action.replace("_", " ");
+    badge.className = "action-badge " + result.action.toLowerCase();
+
+    const tier = $("tierChip");
+    tier.textContent = result.tier === "NO_TRADE" ? "NO TRADE" : "TIER " + result.tier;
+    tier.className = "tier-chip" + (result.tier === "A+" ? " a-plus" : "");
+
+    $("confidenceVal").textContent = result.confidence.toFixed(1) + "%";
+    $("confidenceFill").style.width = clamp(result.confidence, 0, 100) + "%";
+
+    const net = result.ensemble.net;
+    $("netVal").textContent = (net > 0 ? "+" : "") + net.toFixed(1);
+    const netFill = $("netFill");
+    const pct = clamp(Math.abs(net), 0, 100) / 2; // half-track max
+    if (net >= 0) { netFill.style.left = "50%"; netFill.style.width = pct + "%"; netFill.style.background = "var(--div-blue)"; }
+    else { netFill.style.right = "50%"; netFill.style.left = "auto"; netFill.style.width = pct + "%"; netFill.style.background = "var(--div-red)"; }
+
+    const regimeInfo = result.ensemble.regime;
+    $("regimeChip").textContent = regimeInfo.regime.replace("_", " ");
+    $("regimeDot").style.background = biasVar(regimeToEngineResult(regimeInfo).bias);
+    $("tickerRegime").textContent = "Regime " + regimeInfo.regime.replace("_", " ");
+
+    const ml = result.ensemble.ml;
+    $("mlChip").textContent = "ML " + ml.bias + " " + ml.score.toFixed(0) + "%";
+    $("mlDot").style.background = biasVar(ml.bias);
+
+    const filters = result.ensemble.filters;
+    $("filtersNote").innerHTML = filters.length
+      ? `<b>Filters applied:</b> ${filters.join(", ")}.`
+      : `<b>No penalty filters triggered</b> — regime, volume and structure all clear.`;
+
+    renderTradePlan(result.tradePlan, result.bias);
+    drawTradePlan(result.tradePlan);
+    renderEngineGrid(result.ensemble.engines, ml);
+  }
+
+  /* =========================================================
+     6. Data sourcing (demo vs live API) + orchestration
+     ========================================================= */
+  let mode = "demo";
+
+  function currentSettings() {
+    return {
+      symbol: ($("symbol").value || "BTCUSDT").trim().toUpperCase(),
+      timeframe: $("timeframe").value,
+      bars: parseInt($("bars").value, 10),
+      equity: parseFloat($("equity").value) || 100000,
+      sentiment: parseInt($("sentiment").value, 10) / 100,
+      apiBase: $("apiBase").value.replace(/\/$/, ""),
+    };
+  }
+
+  async function fetchLiveBars(settings) {
+    const url = `${settings.apiBase}/ohlcv/${encodeURIComponent(settings.symbol)}?timeframe=${settings.timeframe}&bars=${settings.bars}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    if (!res.ok) throw new Error(`Backend responded ${res.status}`);
+    const rows = await res.json();
+    if (!Array.isArray(rows) || !rows.length) throw new Error("Empty response from backend");
+    return {
+      time: rows.map((r) => r.timestamp),
+      open: rows.map((r) => r.open), high: rows.map((r) => r.high),
+      low: rows.map((r) => r.low), close: rows.map((r) => r.close), volume: rows.map((r) => r.volume),
+    };
+  }
+
+  async function fetchLiveAnalysis(settings) {
+    const url = `${settings.apiBase}/analyze/${encodeURIComponent(settings.symbol)}?timeframe=${settings.timeframe}&bars=${settings.bars}&account_equity=${settings.equity}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    if (!res.ok) throw new Error(`Backend responded ${res.status}`);
+    return res.json();
+  }
+
+  function backendResultToClientShape(data, bars) {
+    const engines = {};
+    ["trend", "structure", "volume", "momentum", "smart_money", "regime"].forEach((n) => {
+      const e = data.engine_breakdown[n];
+      engines[n] = { name: n, bias: e.bias, score: e.score, details: e.details };
+    });
+    const ml = { bias: data.ml_confirmation.bias, score: data.ml_confirmation.score, details: { ...data.ml_confirmation.details, source: data.ml_confirmation.trained ? "trained-model" : "untrained" } };
+    const tp = data.trade_plan && data.trade_plan.stop_loss != null ? {
+      entry: data.trade_plan.entry, stopLoss: data.trade_plan.stop_loss, targets: data.trade_plan.targets,
+      riskRewardT1: data.trade_plan.risk_reward_t1, positionSize: data.trade_plan.position_size, riskAmount: data.trade_plan.risk_amount,
+    } : null;
+    return {
+      action: data.action, tier: data.tier, bias: data.bias, confidence: data.confidence,
+      ensemble: { net: 0, engines, ml, regime: { regime: data.regime, adx: engines.regime.details.adx || 0 }, filters: data.filters_applied || [] },
+      tradePlan: tp,
+    };
+  }
+
+  function setTicker(sourceLabel, live) {
+    $("tickerSource").textContent = sourceLabel;
+    $("tickerDot").classList.toggle("live", live);
+    $("tickerUpdated").textContent = "Updated " + new Date().toLocaleTimeString();
+  }
+
+  async function runAnalysis() {
+    const btn = $("analyzeBtn");
+    btn.disabled = true;
+    const settings = currentSettings();
+    $("symbolEcho").textContent = settings.symbol + " · " + settings.timeframe;
+    $("lastPrice").textContent = "…";
+
+    try {
+      if (mode === "live") {
+        try {
+          const [bars, data] = await Promise.all([fetchLiveBars(settings), fetchLiveAnalysis(settings)]);
+          renderChart(bars);
+          const result = backendResultToClientShape(data, bars);
+          renderSignal(result);
+          $("lastPrice").textContent = fmtPrice(last(bars.close));
+          setTicker(`Live backend · ${settings.apiBase}`, true);
+        } catch (err) {
+          setTicker(`Live backend unreachable (${err.message}) — showing demo`, false);
+          runDemo(settings);
+        }
+      } else {
+        runDemo(settings);
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function runDemo(settings) {
+    const bars = generateSynthetic(settings.symbol, settings.bars, settings.timeframe);
+    renderChart(bars);
+    const result = decide(bars, settings.symbol, settings.equity, settings.sentiment);
+    renderSignal(result);
+    $("lastPrice").textContent = fmtPrice(last(bars.close));
+    if (mode === "demo") setTicker("Synthetic demo feed", false);
+  }
+
+  /* =========================================================
+     7. Wiring
+     ========================================================= */
+  function setMode(next) {
+    mode = next;
+    $("modeDemo").classList.toggle("active", next === "demo");
+    $("modeLive").classList.toggle("active", next === "live");
+    $("apiRow").classList.toggle("visible", next === "live");
+    try { localStorage.setItem("ranbir.mode", next); } catch (e) {}
+  }
+
+  $("modeDemo").addEventListener("click", () => setMode("demo"));
+  $("modeLive").addEventListener("click", () => setMode("live"));
+  $("analyzeBtn").addEventListener("click", runAnalysis);
+  $("symbol").addEventListener("keydown", (e) => { if (e.key === "Enter") runAnalysis(); });
+  $("sentiment").addEventListener("input", () => {
+    $("sentimentVal").textContent = (parseInt($("sentiment").value, 10) / 100).toFixed(2);
+  });
+
+  ["symbol", "timeframe", "bars", "equity", "apiBase"].forEach((id) => {
+    $(id).addEventListener("change", () => { try { localStorage.setItem("ranbir." + id, $(id).value); } catch (e) {} });
+  });
+
+  function restorePrefs() {
+    try {
+      ["symbol", "timeframe", "bars", "equity", "apiBase"].forEach((id) => {
+        const v = localStorage.getItem("ranbir." + id);
+        if (v) $(id).value = v;
+      });
+      const savedMode = localStorage.getItem("ranbir.mode");
+      if (savedMode) setMode(savedMode); else setMode("demo");
+    } catch (e) { setMode("demo"); }
+  }
+
+  window.addEventListener("resize", () => { if (chart) chart.applyOptions({}); });
+
+  restorePrefs();
+  initChart();
+  runAnalysis();
+})();
+</script>
+</body>
+</html>

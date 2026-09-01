@@ -59,6 +59,12 @@ def regime(symbol: str, timeframe: str = Query("5m"), bars: int = Query(300, ge=
     return copilot.market_regime(symbol, timeframe=timeframe, bars=bars)
 
 
+@app.get("/ohlcv/{symbol}")
+def ohlcv(symbol: str, timeframe: str = Query("5m"), bars: int = Query(300, ge=60, le=5000)):
+    """Raw candles for the frontend chart (live-mode data source)."""
+    return copilot.ohlcv(symbol, timeframe=timeframe, bars=bars)
+
+
 @app.post("/train")
 def train(
     symbols: list[str] = Query(default=["BTCUSDT", "ETHUSDT", "NIFTY50"]),

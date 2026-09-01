@@ -45,6 +45,13 @@ class RanbirCopilot:
         df = self.data_provider.get_ohlcv(symbol, bars=bars, timeframe=timeframe)
         return decide(df, symbol, account_equity)
 
+    def ohlcv(self, symbol: str, timeframe: str = "5m", bars: int = 300) -> list[dict]:
+        """Raw candles for charting — the frontend's live-mode data source."""
+        df = self.data_provider.get_ohlcv(symbol, bars=bars, timeframe=timeframe)
+        df = df.copy()
+        df["timestamp"] = df["timestamp"].astype("int64") // 10**9  # unix seconds for chart libs
+        return df[["timestamp", "open", "high", "low", "close", "volume"]].to_dict("records")
+
     def market_regime(self, symbol: str, timeframe: str = "5m", bars: int = 300) -> dict:
         df = self.data_provider.get_ohlcv(symbol, bars=bars, timeframe=timeframe)
         info = detect_regime(df)
